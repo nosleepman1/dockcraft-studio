@@ -60,8 +60,6 @@ describe('Auto-Wiring Engine', () => {
     ]);
   });
 
-<<<<<<< HEAD
-=======
   it('should auto-wire even when dragging in reverse from PostgreSQL to Backend', () => {
     const result = autoWireServices(mockPostgres, mockBackend);
 
@@ -74,7 +72,6 @@ describe('Auto-Wiring Engine', () => {
     ]);
   });
 
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
   it('should auto-configure Frontend API URL when connecting Frontend to Backend', () => {
     const mockFrontend: DockerService = {
       id: 'svc_fe',
