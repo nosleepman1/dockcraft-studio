@@ -4,12 +4,8 @@ import {
   Download, 
   FileCode, 
   Command, 
-<<<<<<< HEAD
-  FolderSync
-=======
   FolderSync,
   Rocket
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { useDockerStore } from '../../store/useDockerStore';
@@ -93,12 +89,6 @@ export const Header: React.FC = () => {
         </div>
       </div>
 
-<<<<<<< HEAD
-      {/* Right Controls: Theme Selector + Sync Disk + View Code + Export */}
-      <div className="flex items-center space-x-2">
-        <ThemeSelector />
-
-=======
       {/* Right Controls: Theme Selector + Zero-Code Prod Pack + Sync Disk + View Code + Export */}
       <div className="flex items-center space-x-2">
         <ThemeSelector />
@@ -113,7 +103,6 @@ export const Header: React.FC = () => {
           <span className="hidden sm:inline">Prod Pack</span>
         </button>
 
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
         <button
           onClick={() => setActiveModal('workspace_sync')}
           className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 transition-colors shadow-sm"

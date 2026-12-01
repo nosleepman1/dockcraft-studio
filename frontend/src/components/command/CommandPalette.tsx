@@ -83,8 +83,6 @@ export const CommandPalette: React.FC = () => {
   // Build items list
   const allItems: CommandItem[] = [
     {
-<<<<<<< HEAD
-=======
       id: 'act_scan_repo',
       category: 'Action',
       title: 'Auto-Discovery: Scan Local Repository',
@@ -115,7 +113,6 @@ export const CommandPalette: React.FC = () => {
       action: () => setActiveModal('dockerhub')
     },
     {
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
       id: 'act_sync_disk',
       category: 'Action',
       title: 'Sync & Inject Directly to Disk',
