@@ -265,8 +265,6 @@ func DeployAtPathHandler(w http.ResponseWriter, r *http.Request) {
 		"targetPath": targetPath,
 	})
 }
-<<<<<<< HEAD
-=======
 
 // ScanProjectHandler scans a repository folder and returns auto-discovered architecture
 func ScanProjectHandler(w http.ResponseWriter, r *http.Request) {
@@ -344,4 +342,3 @@ func ContainerLogsHandler(w http.ResponseWriter, r *http.Request) {
 		"logs":      logs,
 	})
 }
->>>>>>> 34d6cc3 (feat(backend): implement high-performance Go REST engine, security headers, scanner, docker stats & WebSocket log streamer)
