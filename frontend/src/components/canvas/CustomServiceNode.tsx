@@ -77,37 +77,7 @@ export const CustomServiceNode = memo((props: NodeProps<DockerCanvasNode>) => {
           : 'bg-theme-card/95 border border-theme-border/90 hover:border-theme-accent/60 hover:shadow-xl hover:scale-[1.01]'
       }`}
     >
-<<<<<<< HEAD
-      {/* Target Handle (Left) - Inbound connections */}
-      <Handle
-        type="target"
-        position={Position.Left}
-        id="target-left"
-        className="!w-4 !h-4 !bg-cyan-400 !border-2 !border-theme-bg shadow-md !-left-2 transition-all hover:!scale-150 hover:!bg-cyan-300 ring-2 ring-cyan-400/30"
-        title="Connect input (Drag wire here)"
-      />
-
-      {/* Dual Source Handle (Left) */}
-      <Handle
-        type="source"
-        position={Position.Left}
-        id="source-left"
-        className="!w-4 !h-4 !bg-cyan-400 !border-2 !border-theme-bg !opacity-0 !-left-2 pointer-events-none"
-      />
-
-      {/* Target Handle (Top) */}
-      <Handle
-        type="target"
-        position={Position.Top}
-        id="target-top"
-        className="!w-3.5 !h-3.5 !bg-theme-accent !border-2 !border-theme-bg shadow-md !-top-1.5 transition-all opacity-0 group-hover:opacity-100 hover:!scale-150"
-        title="Connect input (Top)"
-      />
-
-      {/* Card Header */}
-=======
       {/* 1. Card Header */}
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
       <div className="p-3 border-b border-theme-border/60 flex items-center justify-between">
         <div className="flex items-center space-x-2.5 min-w-0">
           <div 
@@ -145,11 +115,7 @@ export const CustomServiceNode = memo((props: NodeProps<DockerCanvasNode>) => {
         </div>
       </div>
 
-<<<<<<< HEAD
-      {/* Card Body - Metrics & Pills */}
-=======
       {/* 2. Card Body - Metrics & Pills */}
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
       <div className="px-3 py-2 flex items-center justify-between text-[10px] font-mono text-theme-muted">
         {/* Source image / dockerfile pill */}
         <div className="flex items-center gap-1.5 truncate mr-2">
@@ -174,11 +140,7 @@ export const CustomServiceNode = memo((props: NodeProps<DockerCanvasNode>) => {
         )}
       </div>
 
-<<<<<<< HEAD
-      {/* Bottom Footer Info */}
-=======
       {/* 3. Bottom Footer Info */}
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
       <div className="px-3 py-1.5 border-t border-theme-border/40 flex items-center justify-between text-[9px] font-mono text-theme-muted">
         <div className="flex items-center gap-1.5">
           {service.env && service.env.length > 0 && (
@@ -196,32 +158,6 @@ export const CustomServiceNode = memo((props: NodeProps<DockerCanvasNode>) => {
         )}
       </div>
 
-<<<<<<< HEAD
-      {/* Target Handle (Bottom) */}
-      <Handle
-        type="target"
-        position={Position.Bottom}
-        id="target-bottom"
-        className="!w-3.5 !h-3.5 !bg-theme-accent !border-2 !border-theme-bg shadow-md !-bottom-1.5 transition-all opacity-0 group-hover:opacity-100 hover:!scale-150"
-        title="Connect input (Bottom)"
-      />
-
-      {/* Source Handle (Right) - Outbound connections */}
-      <Handle
-        type="source"
-        position={Position.Right}
-        id="source-right"
-        className="!w-4 !h-4 !bg-blue-500 !border-2 !border-theme-bg shadow-md !-right-2 transition-all hover:!scale-150 hover:!bg-blue-400 ring-2 ring-blue-500/30 animate-pulse"
-        title="Drag wire to connect with another container (e.g. Database / API)"
-      />
-
-      {/* Dual Target Handle (Right) */}
-      <Handle
-        type="target"
-        position={Position.Right}
-        id="target-right"
-        className="!w-4 !h-4 !bg-blue-500 !border-2 !border-theme-bg !opacity-0 !-right-2 pointer-events-none"
-=======
       {/* 4. HANDLES PLACED AT THE VERY END OF DOM SO THEY ARE ALWAYS ON TOP OF CARD CONTENT (Z-INDEX 50) */}
       
       {/* Target Handle (Left - INBOUND) */}
@@ -240,7 +176,6 @@ export const CustomServiceNode = memo((props: NodeProps<DockerCanvasNode>) => {
         isConnectable={true}
         className="!w-4 !h-4 !bg-blue-500 !border-2 !border-theme-bg shadow-xl !cursor-crosshair transition-transform hover:!scale-150 ring-2 ring-blue-500/60 !z-50 animate-pulse"
         title="Drag wire to connect with another container"
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
       />
     </div>
   );
