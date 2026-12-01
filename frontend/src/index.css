@@ -56,8 +56,6 @@ body {
 
 .react-flow__handle {
   border-radius: 50%;
-<<<<<<< HEAD
-=======
   pointer-events: all !important;
   z-index: 50 !important;
 }
@@ -100,7 +98,6 @@ body {
   to {
     stroke-dashoffset: 0;
   }
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
 }
 
 @keyframes fadeIn {
