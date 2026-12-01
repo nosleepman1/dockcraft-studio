@@ -11,12 +11,6 @@ import {
   KeyRound, 
   Eye, 
   EyeOff,
-<<<<<<< HEAD
-  Box
-} from 'lucide-react';
-import { useDockerStore } from '../../store/useDockerStore';
-import { DockerService, PortMapping, VolumeMapping, EnvVariable } from '../../types/docker';
-=======
   Box,
   Sparkles,
   ShieldCheck,
@@ -26,7 +20,6 @@ import { useDockerStore } from '../../store/useDockerStore';
 import { DockerService, PortMapping, VolumeMapping, EnvVariable } from '../../types/docker';
 import { generateDatabasePassword, generateJWTSecret, generateApiKey, hardenServiceEnvs } from '../../engine/secretsVault';
 import { toast } from '../ui/Toast';
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
 
 type InspectorTab = 'general' | 'ports' | 'env' | 'volumes' | 'health' | 'resources';
 
@@ -74,11 +67,6 @@ export const ServiceInspector: React.FC = () => {
     handleUpdate({ env: service.env.filter((_, i) => i !== index) });
   };
 
-<<<<<<< HEAD
-  const addVolume = () => {
-    handleUpdate({
-      volumes: [...service.volumes, { id: `vol_${Date.now()}`, hostPath: `${service.name}_data`, containerPath: '/data', type: 'volume' }]
-=======
   const handleGenerateSecretForVar = (index: number, keyName: string) => {
     let secret = generateDatabasePassword();
     if (keyName.includes('JWT') || keyName.includes('SECRET')) {
@@ -99,7 +87,6 @@ export const ServiceInspector: React.FC = () => {
   const addVolume = () => {
     handleUpdate({
       volumes: [...service.volumes, { id: `v_${Date.now()}`, hostPath: `${service.name}_data`, containerPath: '/data', type: 'volume' }]
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
     });
   };
 
@@ -114,11 +101,7 @@ export const ServiceInspector: React.FC = () => {
   };
 
   return (
-<<<<<<< HEAD
-    <div className="w-96 bg-theme-sidebar border-l border-theme-border flex flex-col h-full shrink-0 z-10">
-=======
     <div className="w-96 bg-theme-sidebar border-l border-theme-border flex flex-col h-full shrink-0 z-10 select-none">
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
       {/* Inspector Header */}
       <div className="p-4 border-b border-theme-border flex items-center justify-between">
         <div className="flex items-center space-x-2.5 min-w-0">
@@ -190,11 +173,7 @@ export const ServiceInspector: React.FC = () => {
               <input
                 type="text"
                 value={service.name}
-<<<<<<< HEAD
-                onChange={(e) => handleUpdate({ name: e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, '_') })}
-=======
                 onChange={(e) => handleUpdate({ name: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '_') })}
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
                 className="w-full px-3 py-1.5 bg-theme-bg border border-theme-border rounded-lg text-theme-text font-mono focus:outline-none focus:border-theme-accent"
               />
             </div>
@@ -205,33 +184,6 @@ export const ServiceInspector: React.FC = () => {
                 type="text"
                 value={service.displayName}
                 onChange={(e) => handleUpdate({ displayName: e.target.value })}
-<<<<<<< HEAD
-                className="w-full px-3 py-1.5 bg-theme-bg border border-theme-border rounded-lg text-theme-text focus:outline-none focus:border-theme-accent"
-              />
-            </div>
-
-            <div className="p-3 bg-theme-bg rounded-xl border border-theme-border space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="font-medium text-theme-text">Build Source</span>
-                <div className="flex items-center bg-theme-card rounded-lg p-0.5 border border-theme-border">
-                  <button
-                    onClick={() => handleUpdate({ isCustomBuild: false })}
-                    className={`px-2.5 py-1 rounded text-[11px] font-medium transition-colors ${
-                      !service.isCustomBuild ? 'bg-theme-accent text-white' : 'text-theme-muted hover:text-theme-text'
-                    }`}
-                  >
-                    Image
-                  </button>
-                  <button
-                    onClick={() => handleUpdate({ isCustomBuild: true })}
-                    className={`px-2.5 py-1 rounded text-[11px] font-medium transition-colors ${
-                      service.isCustomBuild ? 'bg-theme-accent text-white' : 'text-theme-muted hover:text-theme-text'
-                    }`}
-                  >
-                    Dockerfile
-                  </button>
-                </div>
-=======
                 className="w-full px-3 py-1.5 bg-theme-bg border border-theme-border rounded-lg text-theme-text font-medium focus:outline-none focus:border-theme-accent"
               />
             </div>
@@ -267,17 +219,12 @@ export const ServiceInspector: React.FC = () => {
                 >
                   Custom Build
                 </button>
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
               </div>
 
               {!service.isCustomBuild ? (
                 <div className="grid grid-cols-3 gap-2">
                   <div className="col-span-2">
-<<<<<<< HEAD
-                    <label className="block text-[10px] text-theme-muted mb-1">Image</label>
-=======
                     <label className="block text-[10px] text-theme-muted mb-1">Image Name</label>
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
                     <input
                       type="text"
                       value={service.image || ''}
@@ -298,19 +245,6 @@ export const ServiceInspector: React.FC = () => {
               ) : (
                 <div className="space-y-2">
                   <div>
-<<<<<<< HEAD
-                    <label className="block text-[10px] text-theme-muted mb-1">Dockerfile Runtime</label>
-                    <select
-                      value={service.dockerfileType || 'nodejs'}
-                      onChange={(e) => handleUpdate({ dockerfileType: e.target.value as any })}
-                      className="w-full px-2.5 py-1.5 bg-theme-card border border-theme-border rounded-lg text-theme-text font-mono"
-                    >
-                      <option value="nodejs">Node.js (Express / NestJS)</option>
-                      <option value="python-fastapi">Python (FastAPI)</option>
-                      <option value="go">Go (Alpine binary)</option>
-                      <option value="nextjs">Next.js Standalone</option>
-                      <option value="react-vite">React / Vite SPA</option>
-=======
                     <label className="block text-[10px] text-theme-muted mb-1">Dockerfile Runtime Engine</label>
                     <select
                       value={service.dockerfileType || 'nodejs'}
@@ -330,7 +264,6 @@ export const ServiceInspector: React.FC = () => {
                       <option value="angular">Angular 18 SPA (Nginx)</option>
                       <option value="vuejs">Vue 3 + Vite (Nginx)</option>
                       <option value="custom">Generic Custom</option>
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
                     </select>
                   </div>
                 </div>
@@ -342,15 +275,9 @@ export const ServiceInspector: React.FC = () => {
               <select
                 value={service.restart}
                 onChange={(e) => handleUpdate({ restart: e.target.value as any })}
-<<<<<<< HEAD
-                className="w-full px-3 py-1.5 bg-theme-bg border border-theme-border rounded-lg text-theme-text font-mono"
-              >
-                <option value="unless-stopped">unless-stopped</option>
-=======
                 className="w-full px-3 py-1.5 bg-theme-bg border border-theme-border rounded-lg text-theme-text font-mono focus:outline-none focus:border-theme-accent"
               >
                 <option value="unless-stopped">unless-stopped (Recommended)</option>
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
                 <option value="always">always</option>
                 <option value="on-failure">on-failure</option>
                 <option value="no">no</option>
@@ -362,11 +289,7 @@ export const ServiceInspector: React.FC = () => {
         {activeTab === 'ports' && (
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-<<<<<<< HEAD
-              <span className="text-theme-muted text-[11px]">Ports</span>
-=======
               <span className="text-theme-muted text-[11px]">Ports Mapping</span>
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
               <button
                 onClick={addPort}
                 className="px-2.5 py-1 bg-theme-accent/20 text-theme-accent border border-theme-accent/30 hover:bg-theme-accent hover:text-white rounded-md text-[11px] transition-colors"
@@ -383,10 +306,7 @@ export const ServiceInspector: React.FC = () => {
                     value={port.hostPort}
                     onChange={(e) => updatePort(idx, { hostPort: Number(e.target.value) })}
                     className="w-20 px-2 py-1 bg-theme-card border border-theme-border rounded font-mono text-emerald-400"
-<<<<<<< HEAD
-=======
                     placeholder="Host"
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
                   />
                   <span className="text-theme-muted">:</span>
                   <input
@@ -394,10 +314,7 @@ export const ServiceInspector: React.FC = () => {
                     value={port.containerPort}
                     onChange={(e) => updatePort(idx, { containerPort: Number(e.target.value) })}
                     className="w-20 px-2 py-1 bg-theme-card border border-theme-border rounded font-mono text-cyan-400"
-<<<<<<< HEAD
-=======
                     placeholder="Container"
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
                   />
                   <button
                     onClick={() => removePort(idx)}
@@ -414,9 +331,6 @@ export const ServiceInspector: React.FC = () => {
         {activeTab === 'env' && (
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-<<<<<<< HEAD
-              <span className="text-theme-muted text-[11px]">Variables</span>
-=======
               <button
                 onClick={handleHardenService}
                 className="px-2 py-1 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 rounded-md text-[10px] font-semibold flex items-center space-x-1 transition-colors"
@@ -426,7 +340,6 @@ export const ServiceInspector: React.FC = () => {
                 <span>Harden Secrets</span>
               </button>
 
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
               <button
                 onClick={addEnv}
                 className="px-2.5 py-1 bg-theme-accent/20 text-theme-accent border border-theme-accent/30 hover:bg-theme-accent hover:text-white rounded-md text-[11px] transition-colors"
@@ -460,28 +373,11 @@ export const ServiceInspector: React.FC = () => {
                       </button>
                     </div>
 
-<<<<<<< HEAD
-                    <div className="relative">
-=======
                     <div className="relative flex items-center">
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
                       <input
                         type={envVar.isSecret && !isVisible ? 'password' : 'text'}
                         value={envVar.value}
                         onChange={(e) => updateEnv(idx, { value: e.target.value })}
-<<<<<<< HEAD
-                        className="w-full px-2 py-1 bg-theme-card border border-theme-border rounded font-mono text-theme-text text-xs"
-                      />
-                      {envVar.isSecret && (
-                        <button
-                          type="button"
-                          onClick={() => setVisibleSecrets(prev => ({ ...prev, [envVar.id]: !prev[envVar.id] }))}
-                          className="absolute right-2 top-1/2 -translate-y-1/2 text-theme-muted hover:text-theme-text"
-                        >
-                          {isVisible ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
-                        </button>
-                      )}
-=======
                         className="w-full px-2 py-1 pr-14 bg-theme-card border border-theme-border rounded font-mono text-theme-text text-xs"
                       />
                       <div className="absolute right-1.5 flex items-center space-x-1">
@@ -505,7 +401,6 @@ export const ServiceInspector: React.FC = () => {
                           </button>
                         )}
                       </div>
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
                     </div>
                   </div>
                 );
@@ -517,30 +412,18 @@ export const ServiceInspector: React.FC = () => {
         {activeTab === 'volumes' && (
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-<<<<<<< HEAD
-              <span className="text-theme-muted text-[11px]">Volumes</span>
-=======
               <span className="text-theme-muted text-[11px]">Storage Volumes</span>
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
               <button
                 onClick={addVolume}
                 className="px-2.5 py-1 bg-theme-accent/20 text-theme-accent border border-theme-accent/30 hover:bg-theme-accent hover:text-white rounded-md text-[11px] transition-colors"
               >
-<<<<<<< HEAD
-                + Add Mount
-=======
                 + Add Volume
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
               </button>
             </div>
 
             <div className="space-y-2">
               {service.volumes.map((vol, idx) => (
                 <div key={vol.id || idx} className="p-2.5 bg-theme-bg border border-theme-border rounded-lg space-y-2">
-<<<<<<< HEAD
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] uppercase font-semibold text-theme-muted">{vol.type} Mount</span>
-=======
                   <div className="flex items-center gap-2">
                     <input
                       type="text"
@@ -557,37 +440,22 @@ export const ServiceInspector: React.FC = () => {
                       <option value="volume">volume</option>
                       <option value="bind">bind</option>
                     </select>
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
                     <button onClick={() => removeVolume(idx)} className="p-1 text-theme-muted hover:text-red-400">
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
                   <input
                     type="text"
-<<<<<<< HEAD
-                    value={vol.hostPath}
-                    onChange={(e) => updateVolume(idx, { hostPath: e.target.value })}
-                    className="w-full px-2 py-1 bg-theme-card border border-theme-border rounded font-mono text-amber-400"
-                  />
-                  <input
-                    type="text"
-                    value={vol.containerPath}
-                    onChange={(e) => updateVolume(idx, { containerPath: e.target.value })}
-                    className="w-full px-2 py-1 bg-theme-card border border-theme-border rounded font-mono text-cyan-400"
-=======
                     value={vol.containerPath}
                     onChange={(e) => updateVolume(idx, { containerPath: e.target.value })}
                     placeholder="Container path (e.g. /var/lib/postgresql/data)"
                     className="w-full px-2 py-1 bg-theme-card border border-theme-border rounded font-mono text-xs text-cyan-400"
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
                   />
                 </div>
               ))}
             </div>
           </div>
         )}
-<<<<<<< HEAD
-=======
 
         {activeTab === 'health' && (
           <div className="space-y-3">
@@ -674,7 +542,6 @@ export const ServiceInspector: React.FC = () => {
           </div>
         )}
 
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
       </div>
     </div>
   );
