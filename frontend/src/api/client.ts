@@ -30,8 +30,6 @@ export interface DiskFilePayload {
   content: string;
 }
 
-<<<<<<< HEAD
-=======
 export interface ScanProjectResult {
   projectName: string;
   rootPath: string;
@@ -55,7 +53,6 @@ export interface ContainerStat {
   timestamp: string;
 }
 
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
 export const api = {
   // Health & System
   getHealth: async (): Promise<{ status: string; service: string }> => {
@@ -70,11 +67,7 @@ export const api = {
     return res.json();
   },
 
-<<<<<<< HEAD
-  // Local File System Navigation & Injection
-=======
   // Local File System Navigation, Injection & Scanner
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
   getFSRoots: async (): Promise<FSDirEntry[]> => {
     const res = await fetch(`${API_BASE_URL}/fs/roots`);
     if (!res.ok) throw new Error('Failed to get FS roots');
@@ -124,8 +117,6 @@ export const api = {
     return res.json();
   },
 
-<<<<<<< HEAD
-=======
   scanProjectDirectory: async (path: string): Promise<ScanProjectResult> => {
     const res = await fetch(`${API_BASE_URL}/fs/scan-project`, {
       method: 'POST',
@@ -165,7 +156,6 @@ export const api = {
     return res.json();
   },
 
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
   // Projects CRUD
   listProjects: async (): Promise<Project[]> => {
     const res = await fetch(`${API_BASE_URL}/projects`);

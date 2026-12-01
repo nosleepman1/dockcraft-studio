@@ -19,14 +19,9 @@ import { generateNginxConfig } from '../engine/nginxGenerator';
 import { generateEnvFiles } from '../engine/envGenerator';
 import { generateStartScriptSh, generateStartScriptPs1, generateReadmeMd } from '../engine/scriptGenerator';
 import { ThemeMode, applyTheme, getInitialTheme } from '../themes/themeConfig';
-<<<<<<< HEAD
-import { api, SystemStatus, DiskFilePayload } from '../api/client';
-import { LogMessage } from '../api/websocket';
-=======
 import { api, SystemStatus, DiskFilePayload, ScanProjectResult } from '../api/client';
 import { LogMessage } from '../api/websocket';
 import { hardenAllStackSecrets } from '../engine/secretsVault';
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
 import { toast } from '../components/ui/Toast';
 
 interface DockerState {
@@ -59,12 +54,6 @@ interface DockerState {
   savedProjects: Project[];
 
   // Modals & Tabs
-<<<<<<< HEAD
-  activeModal: 'preview' | 'templates' | 'import' | 'security' | 'projects' | 'dockerhub' | 'workspace_sync' | 'directory_picker' | null;
-  activePreviewTab: 'compose' | 'dockerfile' | 'nginx' | 'env' | 'scripts' | 'readme';
-  previewSelectedServiceId: string | null;
-
-=======
   activeModal: 'preview' | 'templates' | 'import' | 'security' | 'projects' | 'dockerhub' | 'workspace_sync' | 'directory_picker' | 'scanner' | 'production_deploy' | null;
   activePreviewTab: 'compose' | 'dockerfile' | 'nginx' | 'env' | 'scripts' | 'readme';
   previewSelectedServiceId: string | null;
@@ -73,7 +62,6 @@ interface DockerState {
   applyScannedArchitecture: (result: ScanProjectResult) => void;
   hardenAllStackSecretsAction: () => void;
 
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
   // Dashboard & Multi-Project / Multi-Flow Actions
   openDashboard: () => void;
   closeDashboard: () => void;
@@ -148,41 +136,13 @@ const syncNodesAndEdges = (
   });
 
   const edges: DockerCanvasEdge[] = [];
-<<<<<<< HEAD
-=======
   const edgeSet = new Set<string>();
 
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
   services.forEach(sourceService => {
     sourceService.dependsOn.forEach(dep => {
       const targetService = services.find(s => s.id === dep.serviceId);
       if (targetService) {
         const edgeId = `e-${sourceService.id}-${targetService.id}`;
-<<<<<<< HEAD
-        
-        let strokeColor = '#3B82F6';
-        if (targetService.category === 'database') strokeColor = '#10B981';
-        else if (targetService.category === 'queue') strokeColor = '#F97316';
-        else if (targetService.category === 'ai') strokeColor = '#A855F7';
-        else if (sourceService.category === 'gateway') strokeColor = '#06B6D4';
-
-        edges.push({
-          id: edgeId,
-          source: sourceService.id,
-          target: targetService.id,
-          animated: true,
-          style: { stroke: strokeColor, strokeWidth: 2.5 },
-          markerEnd: {
-            type: MarkerType.ArrowClosed,
-            color: strokeColor,
-            width: 18,
-            height: 18
-          },
-          data: {
-            relationType: targetService.category as any,
-          }
-        });
-=======
         if (!edgeSet.has(edgeId)) {
           edgeSet.add(edgeId);
 
@@ -213,7 +173,6 @@ const syncNodesAndEdges = (
             }
           });
         }
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
       }
     });
   });
@@ -241,14 +200,6 @@ export const useDockerStore = create<DockerState>((set, get) => {
     }
   });
 
-<<<<<<< HEAD
-  const initialNodes: DockerCanvasNode[] = [
-    { id: 'svc_next', type: 'serviceNode', position: { x: 80, y: 150 }, data: { service: starterServices[0] } },
-    { id: 'svc_api', type: 'serviceNode', position: { x: 460, y: 150 }, data: { service: starterServices[1] } },
-    { id: 'svc_db', type: 'serviceNode', position: { x: 840, y: 60 }, data: { service: starterServices[2] } },
-    { id: 'svc_redis', type: 'serviceNode', position: { x: 840, y: 280 }, data: { service: starterServices[3] } },
-  ];
-=======
   const initialNodes: DockerCanvasNode[] = starterServices.map((s, idx) => {
     let x = 80;
     let y = 150;
@@ -269,24 +220,16 @@ export const useDockerStore = create<DockerState>((set, get) => {
       data: { service: s }
     };
   });
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
 
   const { edges: initialEdges } = syncNodesAndEdges(starterServices, initialNodes, []);
 
   const defaultProjectPath = 'C:\\Users\\abash\\Desktop\\dockcraft-studio';
 
-<<<<<<< HEAD
-  const defaultServiceFolders: Record<string, string> = {
-    svc_next: 'frontend',
-    svc_api: 'backend',
-  };
-=======
   const defaultServiceFolders: Record<string, string> = {};
   starterServices.forEach(s => {
     if (s.category === 'frontend') defaultServiceFolders[s.id] = 'frontend';
     if (s.category === 'backend') defaultServiceFolders[s.id] = 'backend';
   });
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
 
   const initialProject: Project = {
     id: 'proj_default',
@@ -350,8 +293,6 @@ export const useDockerStore = create<DockerState>((set, get) => {
     },
     closeDashboard: () => set({ isDashboardOpen: false }),
 
-<<<<<<< HEAD
-=======
     applyScannedArchitecture: (result: ScanProjectResult) => {
       const newId = `proj_${Date.now()}`;
       const defaultFlow: ProjectFlow = {
@@ -410,7 +351,6 @@ export const useDockerStore = create<DockerState>((set, get) => {
       toast.success('Stack Hardened', `Generated ${hardened.count} cryptographically secure secrets`);
     },
 
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
     createNewProject: (name, templateId) => {
       const newId = `proj_${Date.now()}`;
       let newServices: DockerService[] = [];
@@ -807,11 +747,6 @@ export const useDockerStore = create<DockerState>((set, get) => {
     },
 
     onEdgesChange: (changes) => {
-<<<<<<< HEAD
-      set({
-        edges: applyEdgeChanges(changes, get().edges),
-      });
-=======
       const currentEdges = get().edges;
       const updatedEdges = applyEdgeChanges(changes, currentEdges);
 
@@ -834,20 +769,12 @@ export const useDockerStore = create<DockerState>((set, get) => {
       }
 
       set({ edges: updatedEdges });
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
     },
 
     onConnect: (connection: Connection) => {
       const { services, nodes, edges } = get();
       if (!connection.source || !connection.target || connection.source === connection.target) return;
 
-<<<<<<< HEAD
-      const sourceService = services.find(s => s.id === connection.source);
-      const targetService = services.find(s => s.id === connection.target);
-
-      if (!sourceService || !targetService) return;
-
-=======
       const sourceNode = nodes.find(n => n.id === connection.source);
       const targetNode = nodes.find(n => n.id === connection.target);
       const sourceService = services.find(s => s.id === connection.source) || (sourceNode?.data as any)?.service;
@@ -856,7 +783,6 @@ export const useDockerStore = create<DockerState>((set, get) => {
       if (!sourceService || !targetService) return;
 
       // 1. Auto-wire variables and network
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
       const { updatedSource, updatedTarget, connectionDescription } = autoWireServices(sourceService, targetService);
 
       const updatedServices = services.map(s => {
@@ -865,17 +791,6 @@ export const useDockerStore = create<DockerState>((set, get) => {
         return s;
       });
 
-<<<<<<< HEAD
-      const synced = syncNodesAndEdges(updatedServices, nodes, edges);
-
-      set({
-        services: updatedServices,
-        nodes: synced.nodes,
-        edges: synced.edges,
-      });
-
-      toast.info('Auto-Wired Connection', connectionDescription);
-=======
       // 2. Determine edge color
       let strokeColor = '#06B6D4';
       if (targetService.category === 'database' || sourceService.category === 'database') strokeColor = '#10B981';
@@ -923,7 +838,6 @@ export const useDockerStore = create<DockerState>((set, get) => {
 
       get().saveProjectToBackend();
       toast.success('Connected & Auto-Wired', connectionDescription);
->>>>>>> bf34f7e (feat(frontend): implement visual ReactFlow canvas, magnetic glowing handles, bidirectional auto-wiring & live code generators)
     },
 
     addServiceFromCatalog: (catalogItem, position) => {
