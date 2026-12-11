@@ -6,12 +6,18 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"time"
 
 	"dockcraft-backend/api"
 	"dockcraft-backend/services"
 )
 
 func main() {
+	host := os.Getenv("HOST")
+	if host == "" {
+		host = "127.0.0.1"
+	}
+
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
@@ -31,14 +37,22 @@ func main() {
 	}
 
 	router := api.SetupRouter()
+	addr := host + ":" + port
+
+	srv := &http.Server{
+		Addr:              addr,
+		Handler:           router,
+		ReadHeaderTimeout: 10 * time.Second,
+		IdleTimeout:       120 * time.Second,
+	}
 
 	fmt.Println("==================================================")
-	fmt.Println("  🚀 DockCraft Go Backend Engine running on port " + port)
-	fmt.Println("  📍 REST API:     http://localhost:" + port + "/api/health")
-	fmt.Println("  📍 WebSocket WS: ws://localhost:" + port + "/ws/logs")
+	fmt.Println("  🚀 DockCraft Go Backend Engine running on " + addr)
+	fmt.Println("  📍 REST API:     http://" + addr + "/api/health")
+	fmt.Println("  📍 WebSocket WS: ws://" + addr + "/ws/logs")
 	fmt.Println("==================================================")
 
-	if err := http.ListenAndServe(":"+port, router); err != nil {
+	if err := srv.ListenAndServe(); err != nil {
 		log.Fatalf("Server stopped: %v", err)
 	}
 }

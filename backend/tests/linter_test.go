@@ -62,3 +62,59 @@ func TestAuditServices_MissingDBVolume(t *testing.T) {
 		t.Errorf("Expected warning for database without volume")
 	}
 }
+
+func TestAuditServices_ExpandedDevSecOpsRules(t *testing.T) {
+	servicesInput := []services.DockerService{
+		{
+			ID:          "s_api",
+			Name:        "api",
+			DisplayName: "Backend API",
+			Category:    services.CategoryBackend,
+			IsCustomBuild: true,
+			Restart:     "no",
+			Volumes: []services.VolumeMapping{
+				{ID: "v1", HostPath: "/var/run/docker.sock", ContainerPath: "/var/run/docker.sock", Type: "bind"},
+			},
+			Env: []services.EnvVariable{
+				{ID: "e1", Key: "JWT_SECRET", Value: "short", IsSecret: true},
+			},
+		},
+		{
+			ID:          "s_cache",
+			Name:        "redis_cache",
+			DisplayName: "Redis",
+			Category:    services.CategoryDatabase,
+			Image:       "redis",
+			Tag:         "latest",
+			Ports:       []services.PortMapping{{ID: "p1", HostPort: 6379, ContainerPort: 6379}},
+		},
+	}
+
+	issues := services.AuditServices(servicesInput)
+	foundIDs := map[string]string{}
+	for _, issue := range issues {
+		foundIDs[issue.ID] = issue.Level
+	}
+
+	if foundIDs["dangerous_mount_s_api_0"] != "critical" {
+		t.Errorf("expected critical dangerous_mount_s_api_0 issue, got %v", foundIDs)
+	}
+	if foundIDs["unpinned_tag_s_cache"] != "warning" {
+		t.Errorf("expected warning unpinned_tag_s_cache issue, got %v", foundIDs)
+	}
+	if foundIDs["exposed_db_port_s_cache"] != "warning" {
+		t.Errorf("expected warning exposed_db_port_s_cache issue, got %v", foundIDs)
+	}
+	if foundIDs["weak_pass_s_api_JWT_SECRET"] != "warning" {
+		t.Errorf("expected warning weak_pass_s_api_JWT_SECRET issue, got %v", foundIDs)
+	}
+	if foundIDs["missing_resources_s_api"] != "info" {
+		t.Errorf("expected info missing_resources_s_api issue, got %v", foundIDs)
+	}
+	if foundIDs["missing_restart_s_api"] != "info" {
+		t.Errorf("expected info missing_restart_s_api issue, got %v", foundIDs)
+	}
+	if foundIDs["root_user_s_api"] != "info" {
+		t.Errorf("expected info root_user_s_api issue, got %v", foundIDs)
+	}
+}

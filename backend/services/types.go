@@ -125,6 +125,7 @@ type SecurityIssue struct {
 	ID            string `json:"id"`
 	ServiceID     string `json:"serviceId,omitempty"`
 	Level         string `json:"level"` // "critical", "warning", "info", "success"
+	Category      string `json:"category,omitempty"`
 	Title         string `json:"title"`
 	Message       string `json:"message"`
 	FixSuggestion string `json:"fixSuggestion,omitempty"`

@@ -18,6 +18,8 @@ bin/
 
 # Go
 *.exe
+*.exe~
+*~
 *.dll
 *.so
 *.dylib

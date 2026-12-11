@@ -40,8 +40,48 @@ type DeployAtPathRequest struct {
 	TargetPath string `json:"targetPath"`
 }
 
+// safeJoinWithinBase validates a relative path and ensures it resolves strictly inside baseDir.
+func safeJoinWithinBase(baseDir, relPath string) (string, error) {
+	if strings.ContainsRune(relPath, '\x00') {
+		return "", fmt.Errorf("invalid path: contains null byte")
+	}
+	trimmed := strings.TrimSpace(relPath)
+	if trimmed == "" {
+		return "", fmt.Errorf("relative path cannot be empty")
+	}
+	// Reject both POSIX and Windows style absolute paths or drive prefixes
+	if filepath.IsAbs(trimmed) || strings.HasPrefix(trimmed, "/") || strings.HasPrefix(trimmed, "\\") {
+		return "", fmt.Errorf("absolute paths are not allowed: %s", relPath)
+	}
+	if len(trimmed) >= 2 && trimmed[1] == ':' {
+		return "", fmt.Errorf("drive-qualified paths are not allowed: %s", relPath)
+	}
+
+	absBase, err := filepath.Abs(filepath.Clean(baseDir))
+	if err != nil {
+		return "", fmt.Errorf("invalid base path: %w", err)
+	}
+
+	normalizedRel := filepath.FromSlash(strings.ReplaceAll(trimmed, "\\", "/"))
+	absDest, err := filepath.Abs(filepath.Join(absBase, filepath.Clean(normalizedRel)))
+	if err != nil {
+		return "", fmt.Errorf("invalid target path: %w", err)
+	}
+
+	rel, err := filepath.Rel(absBase, absDest)
+	if err != nil || rel == "." || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return "", fmt.Errorf("path traversal detected: %s escapes base directory", relPath)
+	}
+
+	return absDest, nil
+}
+
 // GetFSRootsHandler returns root drives / home paths
 func GetFSRootsHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		writeError(w, http.StatusMethodNotAllowed, "Method not allowed")
+		return
+	}
 	var roots []DirEntry
 
 	home, err := os.UserHomeDir()
@@ -87,6 +127,10 @@ func GetFSRootsHandler(w http.ResponseWriter, r *http.Request) {
 
 // BrowseFSHandler lists subdirectories in the specified path
 func BrowseFSHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		writeError(w, http.StatusMethodNotAllowed, "Method not allowed")
+		return
+	}
 	targetPath := r.URL.Query().Get("path")
 	if targetPath == "" {
 		home, err := os.UserHomeDir()
@@ -159,6 +203,12 @@ func BrowseFSHandler(w http.ResponseWriter, r *http.Request) {
 
 // CreateFSDirHandler creates a new directory in the parent path
 func CreateFSDirHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeError(w, http.StatusMethodNotAllowed, "Method not allowed")
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
+
 	var req struct {
 		ParentPath string `json:"parentPath"`
 		DirName    string `json:"dirName"`
@@ -168,8 +218,16 @@ func CreateFSDirHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	cleanDirName := filepath.Clean(strings.TrimSpace(req.DirName))
-	fullPath := filepath.Join(req.ParentPath, cleanDirName)
+	if strings.TrimSpace(req.ParentPath) == "" {
+		writeError(w, http.StatusBadRequest, "Parent path cannot be empty")
+		return
+	}
+
+	fullPath, err := safeJoinWithinBase(req.ParentPath, req.DirName)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
 
 	if err := os.MkdirAll(fullPath, 0755); err != nil {
 		writeError(w, http.StatusInternalServerError, fmt.Sprintf("Failed to create directory: %v", err))
@@ -184,51 +242,80 @@ func CreateFSDirHandler(w http.ResponseWriter, r *http.Request) {
 
 // WriteStackToDiskHandler physically writes generated files to disk
 func WriteStackToDiskHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeError(w, http.StatusMethodNotAllowed, "Method not allowed")
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, 10<<20)
+
 	var req WriteStackRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, "Invalid payload")
 		return
 	}
 
-	if req.TargetPath == "" {
+	if strings.TrimSpace(req.TargetPath) == "" {
 		writeError(w, http.StatusBadRequest, "Target path cannot be empty")
 		return
 	}
 
 	targetBase := filepath.Clean(req.TargetPath)
-	if err := os.MkdirAll(targetBase, 0755); err != nil {
+	absTargetBase, err := filepath.Abs(targetBase)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, fmt.Sprintf("Invalid target path: %v", err))
+		return
+	}
+
+	// Validate every relative path before creating directories or writing any file
+	type resolvedFile struct {
+		rel      string
+		destPath string
+		content  string
+	}
+	resolved := make([]resolvedFile, 0, len(req.Files))
+	for _, file := range req.Files {
+		destPath, err := safeJoinWithinBase(absTargetBase, file.RelativePath)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		rel, _ := filepath.Rel(absTargetBase, destPath)
+		resolved = append(resolved, resolvedFile{
+			rel:      rel,
+			destPath: destPath,
+			content:  file.Content,
+		})
+	}
+
+	if err := os.MkdirAll(absTargetBase, 0755); err != nil {
 		writeError(w, http.StatusInternalServerError, fmt.Sprintf("Failed to ensure target directory: %v", err))
 		return
 	}
 
 	var writtenFiles []string
-
-	for _, file := range req.Files {
-		rel := filepath.Clean(file.RelativePath)
-		destPath := filepath.Join(targetBase, rel)
-
-		dir := filepath.Dir(destPath)
+	for _, rf := range resolved {
+		dir := filepath.Dir(rf.destPath)
 		if err := os.MkdirAll(dir, 0755); err != nil {
 			writeError(w, http.StatusInternalServerError, fmt.Sprintf("Failed to create directory %s: %v", dir, err))
 			return
 		}
 
-		if err := os.WriteFile(destPath, []byte(file.Content), 0644); err != nil {
-			writeError(w, http.StatusInternalServerError, fmt.Sprintf("Failed to write file %s: %v", destPath, err))
+		if err := os.WriteFile(rf.destPath, []byte(rf.content), 0644); err != nil {
+			writeError(w, http.StatusInternalServerError, fmt.Sprintf("Failed to write file %s: %v", rf.destPath, err))
 			return
 		}
 
-		writtenFiles = append(writtenFiles, rel)
+		writtenFiles = append(writtenFiles, rf.rel)
 	}
 
 	engine := services.GetDockerEngine()
 	if engine != nil {
-		engine.BroadcastLog(fmt.Sprintf("[DockCraft Engine] ⚡ Successfully injected %d files into: %s", len(writtenFiles), targetBase))
+		engine.BroadcastLog(fmt.Sprintf("[DockCraft Engine] ⚡ Successfully injected %d files into: %s", len(writtenFiles), absTargetBase))
 	}
 
 	writeJSON(w, http.StatusOK, map[string]interface{}{
 		"success":      true,
-		"targetPath":   targetBase,
+		"targetPath":   absTargetBase,
 		"writtenFiles": writtenFiles,
 		"count":        len(writtenFiles),
 	})
@@ -236,6 +323,12 @@ func WriteStackToDiskHandler(w http.ResponseWriter, r *http.Request) {
 
 // DeployAtPathHandler starts docker compose in target path
 func DeployAtPathHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeError(w, http.StatusMethodNotAllowed, "Method not allowed")
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
+
 	var req DeployAtPathRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, "Invalid payload")
@@ -268,6 +361,12 @@ func DeployAtPathHandler(w http.ResponseWriter, r *http.Request) {
 
 // ScanProjectHandler scans a repository folder and returns auto-discovered architecture
 func ScanProjectHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeError(w, http.StatusMethodNotAllowed, "Method not allowed")
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
+
 	var req struct {
 		Path string `json:"path"`
 	}
@@ -293,6 +392,10 @@ func ScanProjectHandler(w http.ResponseWriter, r *http.Request) {
 
 // DockerStatsHandler returns real-time CPU and RAM statistics for active containers
 func DockerStatsHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		writeError(w, http.StatusMethodNotAllowed, "Method not allowed")
+		return
+	}
 	stats, err := services.GetContainerMetrics()
 	if err != nil {
 		writeJSON(w, http.StatusOK, []services.ContainerStat{})
@@ -303,6 +406,12 @@ func DockerStatsHandler(w http.ResponseWriter, r *http.Request) {
 
 // RestartContainerHandler restarts a specific container
 func RestartContainerHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeError(w, http.StatusMethodNotAllowed, "Method not allowed")
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
+
 	var req struct {
 		Name string `json:"name"`
 	}
@@ -325,6 +434,10 @@ func RestartContainerHandler(w http.ResponseWriter, r *http.Request) {
 
 // ContainerLogsHandler fetches isolated logs for a container
 func ContainerLogsHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		writeError(w, http.StatusMethodNotAllowed, "Method not allowed")
+		return
+	}
 	containerName := r.URL.Query().Get("name")
 	if containerName == "" {
 		writeError(w, http.StatusBadRequest, "Container name required")
