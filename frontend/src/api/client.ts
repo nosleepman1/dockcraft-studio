@@ -53,6 +53,58 @@ export interface ContainerStat {
   timestamp: string;
 }
 
+export interface ContainerSummary {
+  id: string;
+  name: string;
+  image: string;
+  state: string;
+  status: string;
+  ports: string;
+  runningFor: string;
+}
+
+export interface PortCheckResult {
+  port: number;
+  inUse: boolean;
+  suggestedPort?: number;
+  status: string;
+}
+
+export interface ImageVulnerability {
+  id: string;
+  package: string;
+  installedVersion: string;
+  fixedVersion?: string;
+  severity: string;
+  title?: string;
+}
+
+export interface ImageScanResult {
+  image: string;
+  scanner: string;
+  available: boolean;
+  summary: Record<string, number>;
+  vulnerabilities: ImageVulnerability[];
+  warnings: string[];
+  recommendation?: string;
+  scannedAt: string;
+}
+
+export interface DockerContextInfo {
+  name: string;
+  description: string;
+  dockerEndpoint: string;
+  current: boolean;
+}
+
+export interface DockerDiskUsageItem {
+  type: string;
+  totalCount: string;
+  active: string;
+  size: string;
+  reclaimable: string;
+}
+
 export const api = {
   // Health & System
   getHealth: async (): Promise<{ status: string; service: string }> => {
@@ -137,6 +189,12 @@ export const api = {
     return res.json();
   },
 
+  listAllContainers: async (): Promise<ContainerSummary[]> => {
+    const res = await fetch(`${API_BASE_URL}/docker/containers`);
+    if (!res.ok) return [];
+    return res.json();
+  },
+
   restartContainer: async (name: string): Promise<{ success: boolean; message: string }> => {
     const res = await fetch(`${API_BASE_URL}/docker/container/restart`, {
       method: 'POST',
@@ -150,9 +208,71 @@ export const api = {
     return res.json();
   },
 
+  stopContainer: async (name: string): Promise<{ success: boolean; message: string }> => {
+    const res = await fetch(`${API_BASE_URL}/docker/container/stop`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name }),
+    });
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(errText || `Failed to stop ${name}`);
+    }
+    return res.json();
+  },
+
+  startContainer: async (name: string): Promise<{ success: boolean; message: string }> => {
+    const res = await fetch(`${API_BASE_URL}/docker/container/start`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name }),
+    });
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(errText || `Failed to start ${name}`);
+    }
+    return res.json();
+  },
+
   getContainerLogs: async (name: string): Promise<{ container: string; logs: string }> => {
     const res = await fetch(`${API_BASE_URL}/docker/container/logs?name=${encodeURIComponent(name)}`);
     if (!res.ok) throw new Error(`Failed to fetch logs for ${name}`);
+    return res.json();
+  },
+
+  // DevOps & Security Diagnostics
+  checkHostPorts: async (ports: number[]): Promise<{ results: PortCheckResult[]; conflicts: number }> => {
+    const res = await fetch(`${API_BASE_URL}/devops/check-ports`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ports }),
+    });
+    if (!res.ok) throw new Error('Failed to check host ports');
+    return res.json();
+  },
+
+  scanImageVulnerabilities: async (image: string): Promise<ImageScanResult> => {
+    const res = await fetch(`${API_BASE_URL}/devops/scan-image`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image }),
+    });
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(errText || `Failed to scan ${image}`);
+    }
+    return res.json();
+  },
+
+  getDockerContexts: async (): Promise<DockerContextInfo[]> => {
+    const res = await fetch(`${API_BASE_URL}/devops/contexts`);
+    if (!res.ok) return [];
+    return res.json();
+  },
+
+  getDockerDiskUsage: async (): Promise<DockerDiskUsageItem[]> => {
+    const res = await fetch(`${API_BASE_URL}/devops/disk-usage`);
+    if (!res.ok) return [];
     return res.json();
   },
 

@@ -88,5 +88,24 @@ describe('Zero-Code Production Deployment Pack Generator', () => {
     expect(bundle.deploySh).toContain('#!/bin/bash');
     expect(bundle.deployPs1).toContain('docker compose -f docker-compose.prod.yml up');
     expect(bundle.makefile).toContain('backup-db:');
+    expect(bundle.composeProdYaml).toContain('no-new-privileges:true');
+  });
+
+  it('includes hardened Kubernetes manifests when includeKubernetes is enabled', () => {
+    const bundle = generateProductionBundle(mockServices, 'my-prod-project', {
+      domainName: 'myapp.com',
+      enableSSL: true,
+      sslEmail: 'ops@myapp.com',
+      enableCICD: true,
+      enableDBBackupCron: true,
+      includeKubernetes: true,
+    });
+
+    const paths = bundle.files.map((f) => f.path);
+    expect(paths).toContain('k8s/namespace.yaml');
+    expect(paths).toContain('k8s/network-policy.yaml');
+    expect(paths).toContain('k8s/kustomization.yaml');
+    expect(paths).toContain('k8s/ingress.yaml');
+    expect(bundle.files.length).toBeGreaterThan(7);
   });
 });

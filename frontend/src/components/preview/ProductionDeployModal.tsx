@@ -31,6 +31,7 @@ export const ProductionDeployModal: React.FC = () => {
     sslEmail: 'admin@example.com',
     enableCICD: true,
     enableDBBackupCron: true,
+    includeKubernetes: false,
   });
 
   const [activeFileIndex, setActiveFileIndex] = useState(0);
@@ -39,7 +40,8 @@ export const ProductionDeployModal: React.FC = () => {
   if (activeModal !== 'production_deploy' as any) return null;
 
   const bundle = generateProductionBundle(services, projectName, options);
-  const currentFile = bundle.files[activeFileIndex] || bundle.files[0];
+  const safeIndex = activeFileIndex < bundle.files.length ? activeFileIndex : 0;
+  const currentFile = bundle.files[safeIndex] || bundle.files[0];
 
   const handleCopy = () => {
     navigator.clipboard.writeText(currentFile.content);
@@ -109,7 +111,7 @@ export const ProductionDeployModal: React.FC = () => {
         </div>
 
         {/* Options Toolbar */}
-        <div className="px-6 py-3 border-b border-theme-border bg-theme-bg/80 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono">
+        <div className="px-6 py-3 border-b border-theme-border bg-theme-bg/80 grid grid-cols-1 md:grid-cols-4 gap-4 text-xs font-mono">
           
           {/* Domain input */}
           <div className="space-y-1">
@@ -162,11 +164,48 @@ export const ProductionDeployModal: React.FC = () => {
                 className="w-3.5 h-3.5 rounded text-theme-accent"
               />
               <label htmlFor="cicd_toggle" className="text-theme-text text-[11px] cursor-pointer">
-                Generate Automated Deploy Pipeline
+                Automated Deploy Pipeline
               </label>
             </div>
           </div>
 
+          {/* Kubernetes Manifests Toggle */}
+          <div className="space-y-1 flex flex-col justify-between">
+            <label className="text-[10px] text-theme-muted font-bold uppercase flex items-center gap-1">
+              <Layers className="w-3 h-3 text-indigo-400" /> Kubernetes (K8s)
+            </label>
+            <div className="flex items-center space-x-2 py-1">
+              <input
+                type="checkbox"
+                id="k8s_toggle"
+                checked={!!options.includeKubernetes}
+                onChange={(e) => {
+                  setOptions({ ...options, includeKubernetes: e.target.checked });
+                  setActiveFileIndex(0);
+                }}
+                className="w-3.5 h-3.5 rounded text-theme-accent"
+              />
+              <label htmlFor="k8s_toggle" className="text-theme-text text-[11px] cursor-pointer">
+                Include K8s Hardened Manifests
+              </label>
+            </div>
+          </div>
+
+        </div>
+
+        {/* Security Hardening Pills */}
+        <div className="px-6 py-2 border-b border-theme-border/60 bg-theme-card/60 flex flex-wrap items-center gap-2 text-[10px] font-mono text-theme-muted">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+            <ShieldCheck className="w-3 h-3" /> no-new-privileges
+          </span>
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">
+            <Lock className="w-3 h-3" /> Secrets Hardened
+          </span>
+          {options.includeKubernetes && (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/30">
+              <Layers className="w-3 h-3" /> K8s NetworkPolicy + NonRoot
+            </span>
+          )}
         </div>
 
         {/* Main Content: File Explorer & Monaco Code Viewer */}
@@ -179,7 +218,7 @@ export const ProductionDeployModal: React.FC = () => {
             </span>
 
             {bundle.files.map((file, idx) => {
-              const isActive = activeFileIndex === idx;
+              const isActive = safeIndex === idx;
               return (
                 <button
                   key={file.path}

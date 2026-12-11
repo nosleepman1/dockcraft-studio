@@ -113,6 +113,7 @@ export interface SecurityIssue {
   id: string;
   serviceId?: string;
   level: 'critical' | 'warning' | 'info' | 'success';
+  category?: 'security' | 'reliability' | 'supply-chain' | 'network';
   title: string;
   message: string;
   fixSuggestion?: string;

@@ -1,5 +1,6 @@
 import { DockerService } from '../types/docker';
 import { hardenAllStackSecrets } from './secretsVault';
+import { generateKubernetesManifests } from './kubernetesGenerator';
 
 export interface ProductionBundleOptions {
   domainName: string;
@@ -7,6 +8,7 @@ export interface ProductionBundleOptions {
   sslEmail: string;
   enableCICD: boolean;
   enableDBBackupCron: boolean;
+  includeKubernetes?: boolean;
 }
 
 export interface GeneratedProductionBundle {
@@ -102,6 +104,14 @@ export function generateProductionBundle(
     });
   }
 
+  if (options.includeKubernetes) {
+    const k8sFiles = generateKubernetesManifests(hardenedServices, projectName, {
+      domainName: cleanDomain,
+      enableTLS: enableSSL,
+    });
+    files.push(...k8sFiles);
+  }
+
   return {
     files,
     composeProdYaml,
@@ -188,6 +198,12 @@ function generateProductionComposeYaml(services: DockerService[], domain: string
 
     lines.push(`    container_name: prod_${s.name}`);
     lines.push('    restart: always');
+    lines.push('    security_opt:');
+    lines.push('      - no-new-privileges:true');
+    if (s.category === 'frontend' || s.category === 'backend' || s.category === 'queue') {
+      lines.push('    cap_drop:');
+      lines.push('      - ALL');
+    }
     lines.push('    env_file:');
     lines.push('      - .env.production');
 

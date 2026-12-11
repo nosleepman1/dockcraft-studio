@@ -21,7 +21,7 @@ import { generateStartScriptSh, generateStartScriptPs1, generateReadmeMd } from 
 import { ThemeMode, applyTheme, getInitialTheme } from '../themes/themeConfig';
 import { api, SystemStatus, DiskFilePayload, ScanProjectResult } from '../api/client';
 import { LogMessage } from '../api/websocket';
-import { hardenAllStackSecrets } from '../engine/secretsVault';
+import { hardenAllStackSecrets, generateDatabasePassword, generateRandomSecret } from '../engine/secretsVault';
 import { toast } from '../components/ui/Toast';
 
 interface DockerState {
@@ -1139,14 +1139,14 @@ export const useDockerStore = create<DockerState>((set, get) => {
 
     autoFixIssue: (issueId, serviceId) => {
       const { services, updateService } = get();
-      
+
       if (issueId.startsWith('missing_db_volume_') && serviceId) {
         const svc = services.find(s => s.id === serviceId);
         if (svc) {
           const defaultPath = svc.name.includes('postgres') ? '/var/lib/postgresql/data' :
                               svc.name.includes('mysql') ? '/var/lib/mysql' :
                               svc.name.includes('mongo') ? '/data/db' : '/var/lib/data';
-          
+
           updateService(serviceId, {
             volumes: [
               ...svc.volumes,
@@ -1158,6 +1158,81 @@ export const useDockerStore = create<DockerState>((set, get) => {
                 description: 'Auto-configured persistent volume'
               }
             ]
+          });
+        }
+        return;
+      }
+
+      if (issueId.startsWith('exposed_db_port_') && serviceId) {
+        const svc = services.find(s => s.id === serviceId);
+        if (svc) {
+          const nextExpose = Array.from(new Set([
+            ...(svc.expose || []),
+            ...svc.ports
+              .map(p => Number(p.containerPort))
+              .filter(n => Number.isFinite(n) && n > 0),
+          ]));
+          updateService(serviceId, {
+            ports: [],
+            expose: nextExpose,
+          });
+        }
+        return;
+      }
+
+      if (issueId.startsWith('missing_resources_') && serviceId) {
+        updateService(serviceId, {
+          resources: { cpus: '0.50', memory: '512M' }
+        });
+        return;
+      }
+
+      if (issueId.startsWith('missing_restart_') && serviceId) {
+        updateService(serviceId, {
+          restart: 'unless-stopped'
+        });
+        return;
+      }
+
+      if (issueId.startsWith('insecure_pwd_') && serviceId) {
+        const svc = services.find(s => s.id === serviceId);
+        if (svc) {
+          const keyPrefix = `insecure_pwd_${serviceId}_`;
+          const targetKey = issueId.startsWith(keyPrefix) ? issueId.slice(keyPrefix.length) : '';
+          const updatedEnv = svc.env.map(e => {
+            if (!targetKey || e.key === targetKey) {
+              const isPassword = e.key.toLowerCase().includes('password') || e.key.toLowerCase().includes('pass');
+              return {
+                ...e,
+                isSecret: true,
+                value: isPassword ? generateDatabasePassword() : generateRandomSecret(32, 'hex'),
+              };
+            }
+            return e;
+          });
+          updateService(serviceId, { env: updatedEnv });
+        }
+        return;
+      }
+
+      if (issueId.startsWith('missing_healthcheck_dep_') && serviceId) {
+        const svc = services.find(s => s.id === serviceId);
+        if (svc) {
+          const primaryPort = svc.ports[0]?.containerPort || svc.expose?.[0] || 8080;
+          const defaultTest = svc.name.includes('postgres')
+            ? 'pg_isready -U postgres'
+            : svc.name.includes('redis')
+              ? 'redis-cli ping'
+              : `wget -q --spider http://localhost:${primaryPort}/ || exit 1`;
+          updateService(serviceId, {
+            healthCheck: {
+              enabled: true,
+              test: svc.healthCheck?.test || defaultTest,
+              interval: svc.healthCheck?.interval || '15s',
+              timeout: svc.healthCheck?.timeout || '5s',
+              retries: svc.healthCheck?.retries || 3,
+              startPeriod: svc.healthCheck?.startPeriod || '20s',
+            }
           });
         }
       }
